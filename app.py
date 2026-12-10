@@ -137,17 +137,19 @@ table = rates_by(filtered, column)
 rate_chart(table, column, choice)
 st.dataframe(table, hide_index=True)
 
-# Plain-English summary: highest vs lowest group
+# Plain-English summary: highest vs lowest group, under each definition
 # (unknowns and groups under 100 patients left out, as in the notebook)
 compare = table[table[column] != "Not recorded"]
 compare = compare[compare["Patients"] >= 100]
 if len(compare) >= 2:
-    highest = compare.loc[compare["US rate (%)"].idxmax()]
-    lowest = compare.loc[compare["US rate (%)"].idxmin()]
-    difference = round(highest["US rate (%)"] - lowest["US rate (%)"], 1)
-    st.info(f"Highest rate: {highest[column]} ({highest['US rate (%)']}%). "
-            f"Lowest rate: {lowest[column]} ({lowest['US rate (%)']}%). "
-            f"Difference: {difference} percentage points (US definition).")
+    for name in ["US", "UK"]:
+        rate = name + " rate (%)"
+        highest = compare.loc[compare[rate].idxmax()]
+        lowest = compare.loc[compare[rate].idxmin()]
+        difference = round(highest[rate] - lowest[rate], 1)
+        st.info(f"{name} definition: highest {highest[column]} ({highest[rate]}%), "
+                f"lowest {lowest[column]} ({lowest[rate]}%), "
+                f"difference {difference} percentage points.")
 else:
     st.info("Not enough groups with 100 or more patients to compare with these filters.")
 
@@ -189,9 +191,10 @@ st.header("Limitations")
 st.markdown("""
 - The hypertension label was made from the blood pressure readings, so blood pressure cannot explain it.
 - Each patient was measured once; one reading does not confirm hypertension.
-- These are patterns, not causes. For example, the smoking pattern is explained by age.
+- These are patterns, not causes. For example, former smokers' higher rate is largely explained by their older age.
 - Some measurements were missing, and those patients are left out of those charts.
 - The data has no ethnicity, so the men's waist cut-off (94 cm) was used for all men.
+- The UK definition has fewer cases (603 patients), so rates in small groups are less reliable.
 - Groups were compared by rates only, without formal statistical tests.
 """)
 
