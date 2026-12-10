@@ -186,7 +186,6 @@ st.caption("The median is the middle value when patients are lined up from lowes
 
 
 # ---------- Limitations ----------
-# REWRITE these points in your own words before submitting
 st.header("Limitations")
 st.markdown("""
 - The hypertension label was made from the blood pressure readings, so blood pressure cannot explain it.
